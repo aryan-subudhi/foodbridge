@@ -1,0 +1,28 @@
+{% extends 'core/base.html' %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-8"><div class="card shadow-sm border-0 p-4">
+  <h3 class="fw-bold mb-1">Post Surplus Food</h3>
+  <p class="text-muted small mb-3">Donor: <strong>{{ org.org_name }}</strong> ({{ org.locality }})</p>
+  <form method="post">{% csrf_token %}
+    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="row g-3">
+      <div class="col-md-8"><label class="form-label fw-semibold">Food Item / Meal</label>{{ form.food_title }}</div>
+      <div class="col-md-4"><label class="form-label fw-semibold">Category</label>{{ form.food_category }}</div>
+      <div class="col-md-4"><label class="form-label fw-semibold">Servings Count</label>{{ form.servings_count }}</div>
+      <div class="col-md-4"><label class="form-label fw-semibold">Storage Condition</label>{{ form.storage_condition }}</div>
+      <div class="col-md-4"><label class="form-label fw-semibold">Packaging Notes</label>{{ form.packaging_notes }}</div>
+      <div class="col-md-6"><label class="form-label fw-semibold">Prepared At</label>{{ form.prepared_at }}</div>
+      <div class="col-md-6"><label class="form-label fw-semibold">Collection Deadline</label>{{ form.collection_deadline }}</div>
+      <div class="col-12">
+        <div class="form-check p-3 bg-warning-subtle rounded border border-warning">
+          {{ form.safety_confirmed }}
+          <label class="form-check-label fw-semibold ms-1" for="{{ form.safety_confirmed.id_for_label }}">
+            FSSAI Hygiene Declaration: I confirm this food was freshly prepared, stored safely, and is fit for human consumption.
+          </label>
+        </div>
+      </div>
+    </div>
+    <button class="btn btn-success mt-4">Publish &amp; Rank NGOs</button>
+  </form>
+</div></div></div>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends 'core/base.html' %}
+{% block content %}
+<h2 class="fw-bold mb-1">Verified Social Impact Dashboard</h2>
+<p class="text-muted small mb-4">Only physically confirmed collections (<code>COLLECTED</code>) count toward verified meals rescued.</p>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3"><div class="card border-success shadow-sm p-3"><div class="fs-2 fw-bold text-success">{{ collected_servings }}</div><div class="small fw-semibold">Verified Collected Servings</div></div></div>
+  <div class="col-md-3"><div class="card border-0 shadow-sm p-3"><div class="fs-2 fw-bold text-primary">{{ accepted_servings }}</div><div class="small text-muted">Reserved / In-Transit Servings</div></div></div>
+  <div class="col-md-3"><div class="card border-0 shadow-sm p-3"><div class="fs-2 fw-bold text-warning">{{ active_servings }}</div><div class="small text-muted">Available Unclaimed Servings</div></div></div>
+  <div class="col-md-3"><div class="card border-0 shadow-sm p-3"><div class="fs-2 fw-bold text-danger">{{ expired_servings }}</div><div class="small text-muted">Expired Uncollected Servings</div></div></div>
+</div>
+
+<div class="row g-4">
+  <div class="col-md-5">
+    <div class="card border-0 shadow-sm p-3">
+      <h6 class="fw-bold mb-3">Servings by Lifecycle Status</h6>
+      <canvas id="impactChart" height="220"></canvas>
+    </div>
+  </div>
+  <div class="col-md-7">
+    <div class="card border-0 shadow-sm p-3">
+      <h6 class="fw-bold mb-3">Recent Verified Collections ({{ total_collected_batches }} of {{ total_posted }} batches)</h6>
+      <table class="table table-sm mb-0">
+        <thead><tr><th>Food Item</th><th>Donor</th><th>NGO</th><th>Servings</th></tr></thead>
+        <tbody>
+          {% for req in recent_verified %}
+            <tr><td>{{ req.donation.food_title }}</td><td>{{ req.donation.donor.org_name }}</td><td>{{ req.ngo.org_name }}</td><td><strong>{{ req.donation.servings_count }}</strong></td></tr>
+          {% empty %}
+            <tr><td colspan="4" class="text-muted text-center py-3">No verified collections yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+new Chart(document.getElementById('impactChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Verified Collected', 'Reserved', 'Available', 'Expired'],
+    datasets: [{
+      data: [{{ collected_servings }}, {{ accepted_servings }}, {{ active_servings }}, {{ expired_servings }}],
+      backgroundColor: ['#198754', '#0d6efd', '#ffc107', '#dc3545']
+    }]
+  }
+});
+</script>
+{% endblock %}

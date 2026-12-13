@@ -1,0 +1,74 @@
+{% extends 'core/base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="fw-bold mb-0">{{ org.org_name }}</h2>
+    <div class="text-muted small">{{ org.locality }} &bull; {{ org.get_dietary_type_display }}</div>
+  </div>
+  <a href="{% url 'create_donation' %}" class="btn btn-success">+ Post Surplus Food</a>
+</div>
+
+{% for d in donations %}
+<div class="card shadow-sm border-0 mb-3">
+  <div class="card-body">
+    <div class="d-flex justify-content-between align-items-start">
+      <div>
+        <h5 class="fw-bold mb-1">{{ d.food_title }} <span class="badge bg-secondary">{{ d.get_status_display }}</span></h5>
+        <div class="small text-muted">
+          <strong>{{ d.servings_count }} servings</strong> &bull; {{ d.get_food_category_display }} &bull; {{ d.get_storage_condition_display }} &bull; Deadline: {{ d.collection_deadline|date:"M d, H:i" }}
+          {% if d.packaging_notes %}&bull; {{ d.packaging_notes }}{% endif %}
+        </div>
+      </div>
+      {% if d.status in 'AVAILABLE,REQUESTED' %}
+        <form method="post" action="{% url 'cancel_donation' d.id %}">{% csrf_token %}<button class="btn btn-outline-danger btn-sm">Cancel</button></form>
+      {% endif %}
+    </div>
+
+    {% if d.confirmed_req %}
+      <div class="alert alert-success mt-3 mb-0 d-flex justify-content-between align-items-center">
+        <div>
+          <strong>Assigned NGO:</strong> {{ d.confirmed_req.ngo.org_name }} ({{ d.confirmed_req.ngo.phone }}) &bull; Score: {{ d.confirmed_req.match_score }}/100
+        </div>
+        {% if d.confirmed_req.status == 'CONFIRMED' %}
+          <form method="post" action="{% url 'mark_collected' d.confirmed_req.id %}" class="m-0">{% csrf_token %}<button class="btn btn-success btn-sm">Verify Collection</button></form>
+        {% else %}
+          <span class="badge bg-success">Verified Collected</span>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    {% for req in d.pickup_requests.all %}
+      {% if req.status == 'PENDING' %}
+        <div class="border rounded p-3 mt-3 bg-warning-subtle d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <div>
+            <strong>Pickup Request from {{ req.ngo.org_name }}</strong> ({{ req.ngo.locality }}, {{ req.ngo.phone }})
+            <span class="badge bg-primary ms-1">Score: {{ req.match_score }}/100</span>
+            <div class="small text-muted">{{ req.score_explanation }}</div>
+          </div>
+          <div class="d-flex gap-2">
+            <form method="post" action="{% url 'confirm_request' req.id %}">{% csrf_token %}<button class="btn btn-success btn-sm">Confirm Pickup</button></form>
+            <form method="post" action="{% url 'decline_request' req.id %}">{% csrf_token %}<button class="btn btn-outline-secondary btn-sm">Decline</button></form>
+          </div>
+        </div>
+      {% endif %}
+    {% endfor %}
+
+    {% if d.top_matches %}
+      <div class="mt-3">
+        <div class="small fw-bold text-uppercase text-muted mb-1">Top AI-Recommended NGOs</div>
+        <div class="list-group list-group-flush border rounded">
+          {% for m in d.top_matches %}
+            <div class="list-group-item small d-flex justify-content-between align-items-center">
+              <div><strong>{{ m.ngo.org_name }}</strong> ({{ m.ngo.locality }}) &mdash; <span class="text-muted">{{ m.explanation }}</span></div>
+              <span class="badge bg-success">{{ m.final_score }}/100</span>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% empty %}
+  <div class="alert alert-info">No surplus listings yet. Click <strong>+ Post Surplus Food</strong> to create one.</div>
+{% endfor %}
+{% endblock %}

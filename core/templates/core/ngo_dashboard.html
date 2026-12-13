@@ -1,0 +1,61 @@
+{% extends 'core/base.html' %}
+{% block content %}
+<div class="mb-4">
+  <h2 class="fw-bold mb-0">{{ org.org_name }}</h2>
+  <div class="text-muted small">{{ org.locality }} &bull; {{ org.get_dietary_type_display }} &bull; Capacity: up to {{ org.max_servings_capacity }} servings &bull; Pickup Window: {{ org.pickup_window_start|time:"H:i" }}–{{ org.pickup_window_end|time:"H:i" }}</div>
+</div>
+
+<h5 class="fw-bold mb-3">AI-Ranked Suitable Donations</h5>
+{% for m in ranked_matches %}
+<div class="card shadow-sm border-0 mb-3">
+  <div class="card-body d-flex justify-content-between align-items-center flex-wrap gap-3">
+    <div>
+      <div class="d-flex align-items-center gap-2 mb-1">
+        <h5 class="fw-bold mb-0">{{ m.donation.food_title }}</h5>
+        <span class="badge bg-success">Match: {{ m.final_score }}/100</span>
+        <span class="badge bg-light text-dark border">{{ m.donation.get_food_category_display }}</span>
+      </div>
+      <div class="small text-muted mb-1">
+        <strong>{{ m.donation.donor.org_name }}</strong> ({{ m.donation.donor.locality }}) &bull; <strong>{{ m.donation.servings_count }} servings</strong> &bull; Deadline: {{ m.donation.collection_deadline|date:"M d, H:i" }}
+      </div>
+      <div class="small text-success"><strong>Why recommended:</strong> {{ m.explanation }}</div>
+      <div class="small text-muted">Breakdown &mdash; Distance: {{ m.distance_score }} | Capacity: {{ m.capacity_score }} | Timing: {{ m.timing_score }} | Compatibility: {{ m.food_score }}</div>
+    </div>
+    <div>
+      {% if m.existing_request %}
+        <span class="badge bg-info text-dark fs-6">{{ m.existing_request.get_status_display }}</span>
+      {% else %}
+        <form method="post" action="{% url 'request_pickup' m.donation.id %}">{% csrf_token %}<button class="btn btn-success">Request Pickup</button></form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% empty %}
+  <div class="alert alert-secondary">No active listings currently match your NGO's dietary, capacity, or timing constraints.</div>
+{% endfor %}
+
+<h5 class="fw-bold mt-4 mb-3">My Pickup Requests</h5>
+<div class="table-responsive bg-white rounded shadow-sm">
+  <table class="table table-hover mb-0 align-middle">
+    <thead class="table-light"><tr><th>Food</th><th>Donor</th><th>Servings</th><th>Match Score</th><th>Status</th><th>Action</th></tr></thead>
+    <tbody>
+      {% for r in my_requests %}
+      <tr>
+        <td>{{ r.donation.food_title }}</td>
+        <td>{{ r.donation.donor.org_name }} ({{ r.donation.donor.phone }})</td>
+        <td>{{ r.donation.servings_count }}</td>
+        <td>{{ r.match_score }}/100</td>
+        <td><span class="badge bg-secondary">{{ r.get_status_display }}</span>{% if r.decline_reason %}<div class="small text-muted">{{ r.decline_reason }}</div>{% endif %}</td>
+        <td>
+          {% if r.status == 'CONFIRMED' %}
+            <form method="post" action="{% url 'mark_collected' r.id %}" class="m-0">{% csrf_token %}<button class="btn btn-success btn-sm">Confirm Collected</button></form>
+          {% else %}&mdash;{% endif %}
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6" class="text-center text-muted py-3">No pickup requests submitted yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

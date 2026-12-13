@@ -1,0 +1,16 @@
+{% extends 'core/base.html' %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-8"><div class="card shadow-sm border-0 p-4">
+  <h3 class="fw-bold mb-1">Organization Profile</h3>
+  <p class="text-muted small mb-3">Locality, dietary rules, capacity, and pickup hours control the matching engine.</p>
+  <form method="post">{% csrf_token %}
+    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="row g-3">
+      {% for field in form %}
+        <div class="col-md-6"><label class="form-label fw-semibold">{{ field.label }}</label>{{ field }}<div class="text-danger small">{{ field.errors }}</div></div>
+      {% endfor %}
+    </div>
+    <button class="btn btn-success mt-4">Save Profile</button>
+  </form>
+</div></div></div>
+{% endblock %}
